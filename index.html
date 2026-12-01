@@ -526,6 +526,7 @@
       transition: width 0.6s ease;
     }
     .poll-note { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .composer { margin-top: 12px; }
     .composer textarea {
       width: 100%;
       min-height: 78px;
@@ -589,10 +590,12 @@
     }
 
     @media (max-width: 980px) {
+      .app { min-height: 100dvh; height: auto; }
+      .stage { min-height: 260px; }
       .cards { grid-template-columns: 1fr; }
       .card { grid-template-columns: 108px 1fr; min-height: 96px; }
       #view-station { grid-template-columns: 1fr; overflow: auto; }
-      .shot img { max-height: 46dvh; }
+      .shot img { max-height: none; }
       header { align-items: flex-start; }
       .logo { white-space: normal; }
     }
@@ -751,7 +754,7 @@
         altExchange: "Fleet officers at a Hong Kong maritime history exhibition. Faces blurred."
       },
       zh: {
-        kolb: "科爾布 04 · 主動實驗",
+        kolb: "Kolb 04 · 主動實驗",
         badge: "45 分鐘公民科課堂",
         back: "全部卡片",
         scanPrompt: "將平板對準已列印嘅艦上到日常照片卡，或者點選下方站點，模擬 WebAR 掃描。",
@@ -821,7 +824,7 @@
         domain: "econDomain",
         hotspots: [
           { x: 48, y: 70, flip: false, en: { title: "Traditional Maritime Defense", body: "Visible deck hardware enables far-sea escort missions along critical international shipping lanes." }, zh: { title: "前景：傳統海上防衛", body: "甲板上可見嘅護航裝備，負責守護遠洋關鍵航道安全。" } },
-          { x: 56, y: 18, flip: true, en: { title: "Non-Traditional Economic Security", body: "Over 90% of Hong Kong's daily goods and port trade rely on uninterrupted maritime routes right beyond this harbour." }, zh: { title: "背景：非傳統經濟安全", body: "隔海相望嘅維港，承載住香港逾九成日用品同轉口貿易嘅海上生命線。" } }
+          { x: 56, y: 18, flip: true, en: { title: "Non-Traditional Economic Security", body: "Hong Kong's international port and regional trade depend heavily on safe, open maritime shipping lanes right beyond this harbour." }, zh: { title: "背景：非傳統經濟安全", body: "隔海相望嘅維港，連繫住香港國際航運中心同區域貿易嘅海上生命線。" } }
         ],
         dilemma: {
           en: "If regional sea lanes were disrupted for a week, how would an ordinary Hong Kong student's daily life change first?",
@@ -890,10 +893,18 @@
       if (!stage || !img || !img.naturalWidth || stationView.hidden) return;
       const ratio = img.naturalWidth / img.naturalHeight;
       const availW = stage.clientWidth - 36;
-      const availH = stage.clientHeight - 62;
+      let availH = stage.clientHeight - 62;
       let width = availH * ratio;
       let height = availH;
-      if (width > availW) {
+      if (window.innerWidth <= 980) {
+        const maxH = Math.floor(window.innerHeight * 0.44);
+        width = availW;
+        height = width / ratio;
+        if (height > maxH) {
+          height = maxH;
+          width = height * ratio;
+        }
+      } else if (width > availW) {
         width = availW;
         height = width / ratio;
       }
