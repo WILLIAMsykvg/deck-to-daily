@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deck-to-Daily｜艦上到日常</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230E1D2F'/%3E%3Cpath d='M9 14V9h5M27 14V9h-5M9 22v5h5M27 22v5h-5' fill='none' stroke='%23C2410C' stroke-width='2'/%3E%3Ccircle cx='18' cy='18' r='2' fill='%23F9F8F6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0E1D2F;
+      --paper: #F9F8F6;
+      --white: #FFFFFF;
+      --signal: #C2410C;
+      --tide: #164E63;
+      --muted: #4B5563;
+      --line: #E5E7EB;
+      --green: #34D399;
+      --soft: #374151;
+      --sans: "Plus Jakarta Sans", "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      --tc: "Noto Sans TC", "Plus Jakarta Sans", "PingFang HK", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--navy);
+      background:
+        radial-gradient(circle at 8% -10%, rgba(194, 65, 12, 0.06), transparent 28%),
+        radial-gradient(circle at 100% 110%, rgba(22, 78, 99, 0.06), transparent 26%),
+        var(--paper);
+      font-family: var(--sans);
+      letter-spacing: -0.011em;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[lang="zh-HK"] body { font-family: var(--tc); letter-spacing: 0; }
+    button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img { display: block; }
+
+    .app {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 22px;
+      background: var(--navy);
+      color: var(--paper);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mark { flex: none; }
+    .logo {
+      margin: 0;
+      font-size: clamp(15px, 1.35vw, 18px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+    .kolb {
+      margin: 2px 0 0;
+      color: #94A3B8;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    html[lang="zh-HK"] .kolb { letter-spacing: 0.08em; text-transform: none; font-size: 12px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+    .back {
+      border: 1px solid rgba(249, 248, 246, 0.28);
+      background: transparent;
+      color: var(--paper);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .back:hover { border-color: var(--paper); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(249, 248, 246, 0.22);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    html[lang="zh-HK"] .badge { letter-spacing: 0.04em; text-transform: none; font-size: 13px; }
+    .badge i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--signal);
+      display: block;
+    }
+    .lang {
+      display: flex;
+      padding: 3px;
+      background: var(--paper);
+      border-radius: 999px;
+    }
+    .lang button {
+      border: 0;
+      background: transparent;
+      color: var(--navy);
+      border-radius: 999px;
+      min-width: 44px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .lang button[aria-pressed="true"] { background: var(--tide); color: white; }
+
+    .progress {
+      padding: 8px 22px 0;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--tide);
+      margin-bottom: 5px;
+    }
+    .track {
+      height: 4px;
+      border-radius: 999px;
+      background: #E7E5E4;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      width: 0;
+      background: var(--signal);
+      border-radius: inherit;
+      transition: width 0.45s ease;
+    }
+
+    main { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+    #view-scan, #view-station { min-height: 0; height: 100%; }
+    #view-scan {
+      display: flex;
+      flex-direction: column;
+      padding-top: 10px;
+    }
+
+    .finder {
+      position: relative;
+      flex: 1;
+      min-height: 180px;
+      margin: 0 22px;
+      border-radius: 22px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(22, 78, 99, 0.42), transparent 36%),
+        linear-gradient(180deg, #163049 0%, #0E1D2F 72%);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(249, 248, 246, 0.06);
+      transition: box-shadow 0.2s ease;
+    }
+    body.locking .finder {
+      box-shadow: inset 0 0 0 3px var(--green), 0 0 0 1px rgba(52, 211, 153, 0.4);
+    }
+    .rings {
+      position: absolute;
+      width: min(52vh, 420px);
+      height: min(52vh, 420px);
+      border-radius: 50%;
+      border: 1px solid rgba(249, 248, 246, 0.08);
+      box-shadow:
+        0 0 0 38px rgba(249, 248, 246, 0.025),
+        0 0 0 78px rgba(249, 248, 246, 0.03),
+        inset 0 0 0 38px rgba(249, 248, 246, 0.03);
+      pointer-events: none;
+    }
+    .b {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border: 3px solid var(--signal);
+      z-index: 2;
+      transition: border-color 0.2s ease;
+    }
+    body.locking .b { border-color: var(--green); }
+    .tl { top: 18px; left: 18px; border-right: 0; border-bottom: 0; }
+    .tr { top: 18px; right: 18px; border-left: 0; border-bottom: 0; }
+    .bl { bottom: 18px; left: 18px; border-right: 0; border-top: 0; }
+    .br { bottom: 18px; right: 18px; border-left: 0; border-top: 0; }
+    .beam {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--signal), transparent);
+      box-shadow: 0 0 18px rgba(194, 65, 12, 0.85);
+      animation: sweep 2.6s ease-in-out infinite;
+      z-index: 2;
+      pointer-events: none;
+    }
+    body.locking .beam,
+    body.locking .prompt { opacity: 0; }
+    @keyframes sweep {
+      0% { top: 14%; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { top: 84%; opacity: 0; }
+    }
+    .hud {
+      position: absolute;
+      left: 78px;
+      right: 78px;
+      display: flex;
+      justify-content: space-between;
+      color: #CBD5E1;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      z-index: 2;
+    }
+    .hud.top { top: 26px; }
+    .hud.bottom { bottom: 26px; }
+    html[lang="zh-HK"] .hud { letter-spacing: 0.06em; font-size: 12px; }
+    .prompt {
+      position: relative;
+      z-index: 2;
+      max-width: min(680px, 76%);
+      margin: 0;
+      text-align: center;
+      color: white;
+      font-size: clamp(16px, 2vh, 22px);
+      font-weight: 600;
+      line-height: 1.5;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      word-break: keep-all;
+      line-break: strict;
+    }
+    .lock {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      background: rgba(14, 29, 47, 0.28);
+    }
+    .lock div {
+      min-width: min(420px, 80%);
+      padding: 18px 28px 16px;
+      text-align: center;
+      color: white;
+      background: rgba(14, 29, 47, 0.86);
+      border: 1.5px solid var(--green);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .lock strong {
+      display: block;
+      font-size: clamp(22px, 3vh, 28px);
+      letter-spacing: -0.03em;
+    }
+    .lock span {
+      display: block;
+      margin-top: 4px;
+      color: #A7F3D0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 12px 22px 14px;
+    }
+    .card {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      min-height: 132px;
+      padding: 0;
+      text-align: left;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(14, 29, 47, 0.05);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover { border-color: var(--signal); transform: translateY(-2px); }
+    .card:focus-visible, .hotspot:focus-visible, .choice:focus-visible, .send:focus-visible, .back:focus-visible, .lang button:focus-visible, .switcher button:focus-visible {
+      outline: 2px solid var(--signal);
+      outline-offset: 2px;
+    }
+    .card-photo { position: relative; background: var(--navy); }
+    .card-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .card-index {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      background: var(--navy);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+    }
+    .card-body { padding: 12px 14px 12px 12px; min-width: 0; }
+    .domain {
+      margin: 0 0 4px;
+      color: var(--tide);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    html[lang="en"] .domain { letter-spacing: 0.08em; text-transform: uppercase; }
+    .card h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+    }
+    .card-line {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card.tech { box-shadow: inset 3px 0 0 var(--signal), 0 10px 24px rgba(14, 29, 47, 0.05); }
+    .card.econ { box-shadow: inset 3px 0 0 var(--tide), 0 10px 24px rgba(14, 29, 47, 0.05); }
+    .card.exchange { box-shadow: inset 3px 0 0 var(--navy), 0 10px 24px rgba(14, 29, 47, 0.05); }
+
+    #view-station {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.86fr);
+      gap: 16px;
+      padding: 12px 22px;
+    }
+    .stage {
+      position: relative;
+      min-height: 0;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(22, 78, 99, 0.28), transparent 46%),
+        var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 46px 18px 16px;
+    }
+    .stage-label {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      color: #E2E8F0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    html[lang="zh-HK"] .stage-label { letter-spacing: 0.06em; text-transform: none; font-size: 13px; }
+    .shot {
+      position: relative;
+      line-height: 0;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.32));
+    }
+    .shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .hotspot {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      transform: translate(-11px, -11px);
+    }
+    .hotspot.flip { flex-direction: row-reverse; transform: translate(calc(-100% + 11px), -11px); }
+    .reticle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--signal);
+      border: 2px solid white;
+      box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.55);
+      animation: pulse 1.8s ease-out infinite;
+      flex: none;
+    }
+    .hotspot.on .reticle {
+      animation: none;
+      box-shadow: 0 0 0 7px rgba(194, 65, 12, 0.28);
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(194, 65, 12, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0); }
+    }
+    .hotspot b {
+      background: rgba(14, 29, 47, 0.92);
+      color: white;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .panel {
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 2px;
+    }
+    .switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .switcher button {
+      border: 1px solid var(--line);
+      background: var(--white);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .switcher button.on {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+    .sheet {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 16px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 10px 28px rgba(14, 29, 47, 0.05);
+      backdrop-filter: blur(10px);
+    }
+    .kicker {
+      margin: 0 0 6px;
+      color: var(--tide);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    html[lang="en"] .kicker { letter-spacing: 0.08em; text-transform: uppercase; }
+    .reading { padding: 8px 0 4px; border-top: 1px solid var(--line); }
+    .reading:first-of-type { border-top: 0; padding-top: 0; }
+    .reading.current { box-shadow: inset 3px 0 0 var(--signal); padding-left: 10px; }
+    .reading.wait { opacity: 0.62; }
+    .reading h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -0.02em; line-height: 1.35; }
+    .reading p, .invite { margin: 0; color: var(--soft); font-size: 14.5px; line-height: 1.55; }
+    .question {
+      margin: 0;
+      color: var(--signal);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+      line-break: strict;
+    }
+    .ko {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .choice {
+      border: 1px solid #D6D3D1;
+      background: var(--white);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .choice[aria-pressed="true"] {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+    .poll { margin-top: 12px; }
+    .poll-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 650;
+      margin-bottom: 6px;
+    }
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--tide);
+      overflow: hidden;
+    }
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--signal);
+      transition: width 0.6s ease;
+    }
+    .poll-note { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .composer textarea {
+      width: 100%;
+      min-height: 78px;
+      resize: vertical;
+      border: 1px solid #D6D3D1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--white);
+      line-height: 1.45;
+    }
+    .composer textarea:focus { outline: 2px solid var(--signal); border-color: transparent; }
+    .composer textarea.shake { animation: shake 0.28s ease; }
+    @keyframes shake {
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    .composer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .send {
+      border: 0;
+      background: var(--signal);
+      color: white;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-weight: 800;
+    }
+    .send:hover { filter: brightness(1.05); }
+    .voice {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px 12px;
+    }
+    .voice header {
+      display: block;
+      padding: 0;
+      background: transparent;
+      color: var(--tide);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .voice p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; }
+    .voice.fresh { box-shadow: 0 0 0 1.5px var(--signal); animation: rise 0.35s ease; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+    .voices { display: flex; flex-direction: column; gap: 8px; }
+
+    footer {
+      padding: 7px 22px 9px;
+      text-align: center;
+      color: var(--tide);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    @media (max-width: 980px) {
+      .cards { grid-template-columns: 1fr; }
+      .card { grid-template-columns: 108px 1fr; min-height: 96px; }
+      #view-station { grid-template-columns: 1fr; overflow: auto; }
+      .shot img { max-height: 46dvh; }
+      header { align-items: flex-start; }
+      .logo { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .beam, .reticle, .voice.fresh { animation: none; }
+      .fill, .bar span, .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <svg class="mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="9" fill="#13283A" stroke="#C2410C" stroke-width="1.4"/>
+          <path d="M10 14 V9.5 H14.5 M26 14 V9.5 H21.5 M10 22 V26.5 H14.5 M26 22 V26.5 H21.5" fill="none" stroke="#F9F8F6" stroke-width="1.8"/>
+          <circle cx="18" cy="18" r="2" fill="#C2410C"/>
+        </svg>
+        <div>
+          <p class="logo">Deck-to-Daily｜艦上到日常</p>
+          <p class="kolb" data-i18n="kolb"></p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="back" id="back" type="button" hidden data-i18n="back"></button>
+        <span class="badge"><i></i><span data-i18n="badge"></span></span>
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-set-lang="zh" aria-pressed="false">粵</button>
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress">
+      <div class="progress-top">
+        <span id="phase"></span>
+        <span id="clock"></span>
+      </div>
+      <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+    </div>
+
+    <main>
+      <section id="view-scan">
+        <div class="finder" id="finder">
+          <div class="rings" aria-hidden="true"></div>
+          <span class="b tl" aria-hidden="true"></span>
+          <span class="b tr" aria-hidden="true"></span>
+          <span class="b bl" aria-hidden="true"></span>
+          <span class="b br" aria-hidden="true"></span>
+          <div class="beam" aria-hidden="true"></div>
+          <div class="hud top">
+            <span>WEB AR</span>
+            <span data-i18n="hudShip"></span>
+          </div>
+          <p class="prompt" data-i18n="scanPrompt"></p>
+          <div class="hud bottom">
+            <span data-i18n="hudPlace"></span>
+            <span data-i18n="hudSim"></span>
+          </div>
+          <div class="lock" id="lock" hidden>
+            <div>
+              <strong data-i18n="lockTitle"></strong>
+              <span data-i18n="lockSub"></span>
+            </div>
+          </div>
+        </div>
+        <div class="cards" id="cards">
+          <button class="card tech" type="button" data-open="tech">
+            <span class="card-photo">
+              <img src="photos/station-tech.jpg" alt="" data-alt="tech" style="object-position:center 22%">
+              <span class="card-index">01</span>
+            </span>
+            <span class="card-body">
+              <p class="domain" data-i18n="techDomain"></p>
+              <h2 data-i18n="techTitle"></h2>
+              <p class="card-line" data-i18n="techLine"></p>
+            </span>
+          </button>
+          <button class="card econ" type="button" data-open="econ">
+            <span class="card-photo">
+              <img src="photos/station-econ.jpg" alt="" data-alt="econ" style="object-position:center 45%">
+              <span class="card-index">02</span>
+            </span>
+            <span class="card-body">
+              <p class="domain" data-i18n="econDomain"></p>
+              <h2 data-i18n="econTitle"></h2>
+              <p class="card-line" data-i18n="econLine"></p>
+            </span>
+          </button>
+          <button class="card exchange" type="button" data-open="exchange">
+            <span class="card-photo">
+              <img src="photos/station-exchange.jpg" alt="" data-alt="exchange" style="object-position:center 40%">
+              <span class="card-index">03</span>
+            </span>
+            <span class="card-body">
+              <p class="domain" data-i18n="exchangeDomain"></p>
+              <h2 data-i18n="exchangeTitle"></h2>
+              <p class="card-line" data-i18n="exchangeLine"></p>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section id="view-station" hidden>
+        <div class="stage" id="stage">
+          <div class="stage-label" id="stage-label"></div>
+          <div class="shot" id="shot"></div>
+        </div>
+        <div class="panel" id="panel"></div>
+      </section>
+    </main>
+
+    <footer data-i18n="footer"></footer>
+  </div>
+
+  <script>
+    const COPY = {
+      en: {
+        kolb: "Kolb 04 · Active Experimentation",
+        badge: "45-Min CSD Lesson",
+        back: "All cards",
+        scanPrompt: "Point tablet at a printed Deck-to-Daily photo card, or tap a station below to simulate WebAR scan.",
+        hudShip: "165 ZHANJIANG",
+        hudPlace: "NGONG SHUEN CHAU · JULY 2025",
+        hudSim: "SIMULATED SCAN",
+        lockTitle: "Card Recognized",
+        lockSub: "Loading Spatial Overlay",
+        footer: "Authorized Open-Day Photos (July 2025) · Public Info Only · Faces Blurred for Privacy",
+        techDomain: "Technological Security",
+        techTitle: "Homegrown naval radar",
+        techLine: "A live briefing beside the phased-array face of destroyer Zhanjiang.",
+        econDomain: "Economic Security",
+        econTitle: "Harbour beyond the deck",
+        econLine: "Vertical launch cells in the foreground, Victoria Harbour behind them.",
+        exchangeDomain: "Reciprocal GBA Exchange",
+        exchangeTitle: "Officers ashore",
+        exchangeLine: "Fleet officers study Hong Kong maritime history after the deck tour.",
+        see: "What You See",
+        link: "Everyday Security Link",
+        invite: "Tap a pulsing marker. Each photograph holds two readings: what is in front of you, and the everyday security link.",
+        tap: "Tap marker",
+        dilemma: "Dilemma",
+        ko: "Nigel Ko · how to think, not what to think",
+        poll: "Simulated class poll",
+        share: "Add Your Class Perspective",
+        placeholder: "A Hong Kong maritime story you would want a GBA peer to understand.",
+        send: "Share",
+        voices: "Class Voices",
+        you: "Classmate · this lesson",
+        phaseScan: "Scan",
+        phaseInquire: "Inquire",
+        phaseShare: "Share",
+        min: "min",
+        altTech: "Officer briefing in front of Zhanjiang's phased-array radar panel. Faces blurred.",
+        altEcon: "Vertical launch deck of Zhanjiang facing Victoria Harbour. Faces blurred.",
+        altExchange: "Fleet officers at a Hong Kong maritime history exhibition. Faces blurred."
+      },
+      zh: {
+        kolb: "科爾布 04 · 主動實驗",
+        badge: "45 分鐘公民科課堂",
+        back: "全部卡片",
+        scanPrompt: "將平板對準已列印嘅艦上到日常照片卡，或者點選下方站點，模擬 WebAR 掃描。",
+        hudShip: "湛江艦 165",
+        hudPlace: "昂船洲 · 2025年7月",
+        hudSim: "模擬掃描",
+        lockTitle: "已識別卡片",
+        lockSub: "正在載入空間圖層",
+        footer: "經授權開放日照片（2025年7月）· 只採用公開資訊 · 為保障私隱已模糊人臉",
+        techDomain: "科技安全",
+        techTitle: "國產艦載雷達",
+        techLine: "軍官喺湛江艦相控陣雷達陣面前面，現場講解。",
+        econDomain: "經濟安全",
+        econTitle: "甲板外面就係維港",
+        econLine: "前景係垂直發射蓋板，背景就係維港同港島天際線。",
+        exchangeDomain: "雙向大灣區文化交流",
+        exchangeTitle: "官兵上岸聆聽",
+        exchangeLine: "登艦之後，艦隊軍官戴住導覽耳機了解香港海事歷史。",
+        see: "表面所見",
+        link: "日常安全連結",
+        invite: "輕觸脈衝標記。每張照片都有兩層閱讀：眼前所見，同埋同日常安全嘅連結。",
+        tap: "輕觸標記",
+        dilemma: "思辨",
+        ko: "Nigel Ko · 學點樣思考，而唔係背標準答案",
+        poll: "模擬班內投票",
+        share: "分享你的香港故事",
+        placeholder: "一段你想大灣區同齡人了解嘅香港海事故事。",
+        send: "發送",
+        voices: "課堂觀點",
+        you: "同學 · 本堂",
+        phaseScan: "掃描",
+        phaseInquire: "探究",
+        phaseShare: "分享",
+        min: "分鐘",
+        altTech: "軍官喺湛江艦相控陣雷達陣面前講解。人臉已經模糊。",
+        altEcon: "湛江艦垂直發射甲板面向維港。人臉已經模糊。",
+        altExchange: "艦隊軍官喺香港海事歷史展前。人臉已經模糊。"
+      }
+    };
+
+    const STATIONS = {
+      tech: {
+        id: "tech",
+        no: "01",
+        photo: "photos/station-tech.jpg",
+        alt: "altTech",
+        domain: "techDomain",
+        hotspots: [
+          { x: 40, y: 28, flip: false, en: { title: "Domestically Built Phased-Array Radar", body: "Type 052D Zhanjiang represents China's shift from imported naval hardware to indigenous R&D." }, zh: { title: "國產相控陣雷達", body: "052D 型湛江艦標誌住由外部引進走向自主研發嘅科技突破。" } },
+          { x: 78, y: 44, flip: true, en: { title: "Everyday Tech Security Link", body: "Core chips, sensors, and resilient supply chains directly shape Hong Kong's I&T ecosystem and daily digital life." }, zh: { title: "與香港日常嘅連繫", body: "晶片、感測器同供應鏈韌性，直接影響香港創科發展同市民數碼生活。" } }
+        ],
+        dilemma: {
+          en: "Does technological self-reliance mean closing off from global partners, or competing openly while safeguarding core capabilities?",
+          zh: "科技自主係要閉門造車，定係喺開放合作下守住核心技術能力？"
+        },
+        options: [
+          { en: "Open Cooperation", zh: "開放合作" },
+          { en: "Balanced Self-Reliance", zh: "平衡自主" }
+        ],
+        poll: [62, 38]
+      },
+      econ: {
+        id: "econ",
+        no: "02",
+        photo: "photos/station-econ.jpg",
+        alt: "altEcon",
+        domain: "econDomain",
+        hotspots: [
+          { x: 48, y: 70, flip: false, en: { title: "Traditional Maritime Defense", body: "Visible deck hardware enables far-sea escort missions along critical international shipping lanes." }, zh: { title: "前景：傳統海上防衛", body: "甲板上可見嘅護航裝備，負責守護遠洋關鍵航道安全。" } },
+          { x: 56, y: 18, flip: true, en: { title: "Non-Traditional Economic Security", body: "Over 90% of Hong Kong's daily goods and port trade rely on uninterrupted maritime routes right beyond this harbour." }, zh: { title: "背景：非傳統經濟安全", body: "隔海相望嘅維港，承載住香港逾九成日用品同轉口貿易嘅海上生命線。" } }
+        ],
+        dilemma: {
+          en: "If regional sea lanes were disrupted for a week, how would an ordinary Hong Kong student's daily life change first?",
+          zh: "如果區域海運航道受阻一星期，香港中學生嘅日常生活最先會出現咩變化？"
+        },
+        options: [
+          { en: "Food & Supply Prices", zh: "物價與物資" },
+          { en: "Trade & Job Confidence", zh: "貿易與就業信心" }
+        ],
+        poll: [71, 29]
+      },
+      exchange: {
+        id: "exchange",
+        no: "03",
+        photo: "photos/station-exchange.jpg",
+        alt: "altExchange",
+        domain: "exchangeDomain",
+        hotspots: [
+          { x: 28, y: 52, flip: false, en: { title: "Stepping Ashore to Learn", body: "While locals boarded Zhanjiang, visiting fleet officers put on headsets to study Hong Kong's own maritime history." }, zh: { title: "官兵下船了解香港", body: "當香港市民排隊登艦，艦隊軍官亦戴起導覽耳機，靜心了解香港本地海事歷史。" } },
+          { x: 74, y: 33, flip: true, en: { title: "Beyond Check-the-Box Tourism", body: "Genuine GBA cultural exchange is never a one-way hardware show; it grows through mutual curiosity and respect." }, zh: { title: "打破打卡式淺層旅遊", body: "真正嘅大灣區文化交流從來唔係單向圍觀，而係雙向尊重同互相理解。" } }
+        ],
+        dilemma: {
+          en: "Beyond learning about national development, what part of Hong Kong's maritime heritage or local culture would you want visiting GBA peers to understand?",
+          zh: "除咗認識國家發展，你最想嚟訪嘅大灣區同齡人了解香港邊一段海事歷史或者本土文化？"
+        },
+        voices: true
+      }
+    };
+
+    const PRESETS = [
+      {
+        who: "s4",
+        en: "I'd share how Victoria Harbour grew from fishing villages like Tai O into a global shipping hub.",
+        zh: "我想介紹維港點樣由大澳呢類漁村，一步步發展成國際航運中心。"
+      },
+      {
+        who: "s5",
+        en: "Hong Kong's bilingual street signs and Cantonese maritime slang show our unique East-meets-West story.",
+        zh: "香港嘅雙語路牌同粵語航海俗語，最能體現中西交匯嘅本土故事。"
+      }
+    ];
+    const WHO = {
+      en: { s4: "S4 Student (Kowloon)", s5: "S5 Student (New Territories)" },
+      zh: { s4: "中四學生（九龍）", s5: "中五學生（新界）" }
+    };
+
+    const VOICE_KEY = "deckToDaily.voices.v1";
+    const state = {
+      lang: "en",
+      view: "scan",
+      station: null,
+      locking: false,
+      opens: new Set(),
+      active: {},
+      votes: {},
+      voted: false,
+      posted: false,
+      seenStation: false,
+      draft: "",
+      freshId: null
+    };
+
+    function fitShot() {
+      const stage = document.getElementById("stage");
+      const img = shotEl.querySelector("img");
+      if (!stage || !img || !img.naturalWidth || stationView.hidden) return;
+      const ratio = img.naturalWidth / img.naturalHeight;
+      const availW = stage.clientWidth - 36;
+      const availH = stage.clientHeight - 62;
+      let width = availH * ratio;
+      let height = availH;
+      if (width > availW) {
+        width = availW;
+        height = width / ratio;
+      }
+      shotEl.style.width = Math.max(120, Math.floor(width)) + "px";
+      shotEl.style.height = Math.max(80, Math.floor(height)) + "px";
+    }
+
+    const scanView = document.getElementById("view-scan");
+    const stationView = document.getElementById("view-station");
+    const backBtn = document.getElementById("back");
+    const lockEl = document.getElementById("lock");
+    const shotEl = document.getElementById("shot");
+    const panelEl = document.getElementById("panel");
+    let builtStation = null;
+
+    function t(key) { return COPY[state.lang][key] || ""; }
+
+    function applyChrome() {
+      document.documentElement.lang = state.lang === "zh" ? "zh-HK" : "en";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.setLang === state.lang ? "true" : "false");
+      });
+      document.querySelectorAll("[data-alt]").forEach((img) => {
+        img.alt = t(img.dataset.alt);
+      });
+      paintClock();
+      if (state.view === "station") renderStation();
+    }
+
+    function minute() {
+      let m = 8;
+      if (state.seenStation) m = 16;
+      const n = state.opens.size;
+      if (n >= 1) m = Math.max(m, 22);
+      if (n >= 2) m = Math.max(m, 28);
+      if (state.voted) m = Math.max(m, 33);
+      if (state.posted) m = Math.max(m, 38);
+      return m;
+    }
+
+    function paintClock() {
+      const m = minute();
+      const phase = m >= 34 ? "phaseShare" : m >= 15 ? "phaseInquire" : "phaseScan";
+      document.getElementById("phase").textContent = t(phase);
+      document.getElementById("clock").textContent = m + " / 45 " + t("min");
+      document.getElementById("fill").style.width = (m / 45 * 100) + "%";
+    }
+
+    function showScan() {
+      state.view = "scan";
+      builtStation = null;
+      scanView.hidden = false;
+      stationView.hidden = true;
+      backBtn.hidden = true;
+      history.replaceState(null, "", location.pathname + location.search);
+      paintClock();
+    }
+
+    function showStation(id) {
+      state.view = "station";
+      state.station = id;
+      state.seenStation = true;
+      scanView.hidden = true;
+      stationView.hidden = false;
+      backBtn.hidden = false;
+      history.replaceState(null, "", "#" + id);
+      renderStation();
+      requestAnimationFrame(fitShot);
+      paintClock();
+    }
+
+    function recognize(id) {
+      if (state.locking) return;
+      state.locking = true;
+      document.body.classList.add("locking");
+      lockEl.hidden = false;
+      window.setTimeout(() => {
+        state.locking = false;
+        document.body.classList.remove("locking");
+        lockEl.hidden = true;
+        showStation(id);
+      }, 600);
+    }
+
+    function renderStation() {
+      const station = STATIONS[state.station];
+      document.getElementById("stage-label").textContent = station.no + "  ·  " + t(station.domain);
+      if (builtStation !== station.id) {
+        builtStation = station.id;
+        shotEl.replaceChildren();
+        const img = document.createElement("img");
+        img.src = station.photo;
+        img.alt = t(station.alt);
+        img.addEventListener("load", fitShot);
+        shotEl.appendChild(img);
+        if (img.complete) fitShot();
+        station.hotspots.forEach((hot, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "hotspot" + (hot.flip ? " flip" : "");
+          btn.style.left = hot.x + "%";
+          btn.style.top = hot.y + "%";
+          btn.dataset.hot = String(index);
+          const dot = document.createElement("span");
+          dot.className = "reticle";
+          const label = document.createElement("b");
+          label.textContent = index === 0 ? "01" : "02";
+          btn.append(dot, label);
+          shotEl.appendChild(btn);
+        });
+      }
+      shotEl.querySelectorAll(".hotspot").forEach((btn) => {
+        const key = station.id + ":" + btn.dataset.hot;
+        btn.classList.toggle("on", state.opens.has(key) && state.active[station.id] === btn.dataset.hot);
+      });
+      renderPanel(station);
+    }
+
+    function renderPanel(station) {
+      const lang = state.lang;
+      const draft = document.getElementById("voice-input");
+      if (draft) state.draft = draft.value;
+      panelEl.replaceChildren();
+
+      const switcher = document.createElement("div");
+      switcher.className = "switcher";
+      Object.values(STATIONS).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = item.no + "  " + t(item.domain);
+        btn.classList.toggle("on", item.id === station.id);
+        btn.addEventListener("click", () => {
+          if (item.id !== station.id && !state.locking) showStation(item.id);
+        });
+        switcher.appendChild(btn);
+      });
+      panelEl.appendChild(switcher);
+
+      const sheet = document.createElement("article");
+      sheet.className = "sheet";
+      const anyOpen = station.hotspots.some((_, i) => state.opens.has(station.id + ":" + i));
+      if (!anyOpen) {
+        const kicker = document.createElement("p");
+        kicker.className = "kicker";
+        kicker.textContent = "01  ·  02";
+        const invite = document.createElement("p");
+        invite.className = "invite";
+        invite.textContent = t("invite");
+        sheet.append(kicker, invite);
+      } else {
+        station.hotspots.forEach((hot, index) => {
+          const open = state.opens.has(station.id + ":" + index);
+          const block = document.createElement("section");
+          block.className = "reading" + (open ? "" : " wait") + (state.active[station.id] === String(index) ? " current" : "");
+          const kicker = document.createElement("p");
+          kicker.className = "kicker";
+          kicker.textContent = index === 0 ? t("see") : t("link");
+          const title = document.createElement("h3");
+          const body = document.createElement("p");
+          if (open) {
+            title.textContent = hot[lang].title;
+            body.textContent = hot[lang].body;
+            block.append(kicker, title, body);
+          } else {
+            title.textContent = t("tap") + " " + (index === 0 ? "01" : "02");
+            block.append(kicker, title);
+          }
+          sheet.appendChild(block);
+        });
+      }
+      panelEl.appendChild(sheet);
+
+      const dilemma = document.createElement("article");
+      dilemma.className = "sheet";
+      const dk = document.createElement("p");
+      dk.className = "kicker";
+      dk.textContent = t("dilemma");
+      const question = document.createElement("p");
+      question.className = "question";
+      question.textContent = station.dilemma[lang];
+      const ko = document.createElement("p");
+      ko.className = "ko";
+      ko.textContent = t("ko");
+      dilemma.append(dk, question, ko);
+
+      if (station.options) {
+        const choices = document.createElement("div");
+        choices.className = "choices";
+        station.options.forEach((option, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice";
+          btn.textContent = option[lang];
+          btn.setAttribute("aria-pressed", state.votes[station.id] === index ? "true" : "false");
+          btn.addEventListener("click", () => {
+            state.votes[station.id] = index;
+            state.voted = true;
+            renderPanel(station);
+            paintClock();
+          });
+          choices.appendChild(btn);
+        });
+        dilemma.appendChild(choices);
+        if (state.votes[station.id] !== undefined) {
+          const poll = document.createElement("div");
+          poll.className = "poll";
+          const row = document.createElement("div");
+          row.className = "poll-row";
+          const left = document.createElement("span");
+          left.textContent = station.options[0][lang] + "  " + station.poll[0] + "%";
+          const right = document.createElement("span");
+          right.textContent = station.poll[1] + "%  " + station.options[1][lang];
+          row.append(left, right);
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          const span = document.createElement("span");
+          bar.appendChild(span);
+          const note = document.createElement("p");
+          note.className = "poll-note";
+          note.textContent = t("poll");
+          poll.append(row, bar, note);
+          dilemma.appendChild(poll);
+          requestAnimationFrame(() => { span.style.width = station.poll[0] + "%"; });
+        }
+      }
+
+      if (station.voices) {
+        const form = document.createElement("form");
+        form.className = "composer";
+        form.addEventListener("submit", onVoice);
+        const label = document.createElement("p");
+        label.className = "kicker";
+        label.textContent = t("share");
+        const input = document.createElement("textarea");
+        input.id = "voice-input";
+        input.maxLength = 180;
+        input.placeholder = t("placeholder");
+        input.value = state.draft;
+        input.addEventListener("input", () => {
+          state.draft = input.value;
+          const count = form.querySelector(".count");
+          if (count) count.textContent = input.value.trim().length + " / 180";
+        });
+        const row = document.createElement("div");
+        row.className = "composer-row";
+        const count = document.createElement("span");
+        count.className = "count";
+        count.textContent = state.draft.trim().length + " / 180";
+        const send = document.createElement("button");
+        send.className = "send";
+        send.type = "submit";
+        send.textContent = t("send");
+        row.append(count, send);
+        form.append(label, input, row);
+        dilemma.appendChild(form);
+
+        const wallKicker = document.createElement("p");
+        wallKicker.className = "kicker";
+        wallKicker.style.marginTop = "14px";
+        wallKicker.textContent = t("voices");
+        dilemma.appendChild(wallKicker);
+        const wall = document.createElement("div");
+        wall.className = "voices";
+        loadVoices().slice().reverse().forEach((item) => wall.appendChild(voiceCard(t("you"), item.text, item.id === state.freshId)));
+        PRESETS.forEach((item) => wall.appendChild(voiceCard(WHO[lang][item.who], item[lang], false)));
+        dilemma.appendChild(wall);
+      }
+
+      panelEl.appendChild(dilemma);
+    }
+
+    function voiceCard(who, text, fresh) {
+      const card = document.createElement("article");
+      card.className = "voice" + (fresh ? " fresh" : "");
+      const head = document.createElement("header");
+      head.textContent = who;
+      const p = document.createElement("p");
+      p.textContent = text;
+      card.append(head, p);
+      return card;
+    }
+
+    function loadVoices() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(VOICE_KEY) || "[]");
+        if (!Array.isArray(raw)) return [];
+        return raw.filter((item) => item && typeof item.text === "string" && item.text.trim());
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function onVoice(event) {
+      event.preventDefault();
+      const input = document.getElementById("voice-input");
+      const text = input.value.trim().slice(0, 180);
+      if (text.length < 2) {
+        input.classList.remove("shake");
+        void input.offsetWidth;
+        input.classList.add("shake");
+        input.focus();
+        return;
+      }
+      const item = { id: String(Date.now()), text };
+      const all = loadVoices();
+      all.push(item);
+      localStorage.setItem(VOICE_KEY, JSON.stringify(all));
+      input.value = "";
+      state.draft = "";
+      state.posted = true;
+      state.freshId = item.id;
+      renderPanel(STATIONS.exchange);
+      panelEl.querySelector(".fresh")?.scrollIntoView({ block: "nearest" });
+      paintClock();
+    }
+
+    document.getElementById("cards").addEventListener("click", (event) => {
+      const card = event.target.closest("[data-open]");
+      if (card) recognize(card.dataset.open);
+    });
+    backBtn.addEventListener("click", showScan);
+    document.querySelector(".logo").addEventListener("click", showScan);
+    document.querySelector(".logo").style.cursor = "pointer";
+    window.addEventListener("resize", fitShot);
+    shotEl.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-hot]");
+      if (!btn || !state.station) return;
+      const key = state.station + ":" + btn.dataset.hot;
+      state.opens.add(key);
+      state.active[state.station] = btn.dataset.hot;
+      renderStation();
+      paintClock();
+    });
+    document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.setLang;
+        localStorage.setItem("deckToDaily.lang", state.lang);
+        applyChrome();
+      });
+    });
+
+    const savedLang = localStorage.getItem("deckToDaily.lang");
+    if (savedLang === "zh" || savedLang === "en") state.lang = savedLang;
+    applyChrome();
+    const start = location.hash.replace("#", "");
+    if (STATIONS[start]) showStation(start);
+    else showScan();
+  </script>
+</body>
+</html>
