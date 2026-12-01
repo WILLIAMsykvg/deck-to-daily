@@ -356,37 +356,179 @@
       position: relative;
       min-height: 0;
       border-radius: 20px;
-      background:
-        radial-gradient(circle at 50% 40%, rgba(22, 78, 99, 0.28), transparent 46%),
-        var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--navy);
+    }
+    .viewport {
+      position: absolute;
+      inset: 0;
       overflow: hidden;
-      padding: 46px 18px 16px;
+      border-radius: 20px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .viewport.grabbing { cursor: grabbing; }
+    .stage-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 148px;
+      z-index: 4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
     }
     .stage-label {
-      position: absolute;
-      top: 14px;
-      left: 16px;
-      right: 16px;
       color: #E2E8F0;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
     }
     html[lang="zh-HK"] .stage-label { letter-spacing: 0.06em; text-transform: none; font-size: 13px; }
+    .fov-pill {
+      color: #F9F8F6;
+      background: rgba(14, 29, 47, 0.62);
+      border: 1px solid rgba(249, 248, 246, 0.32);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(6px);
+    }
+    html[lang="zh-HK"] .fov-pill { font-size: 12px; letter-spacing: 0; }
     .shot {
-      position: relative;
-      line-height: 0;
-      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.32));
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
+      will-change: transform;
     }
     .shot img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      border-radius: 12px;
+      object-fit: fill;
+      pointer-events: none;
+      user-select: none;
+    }
+    .shot.push {
+      animation: push-forward 400ms cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+    @keyframes push-forward {
+      from { transform: translate3d(var(--tx), var(--ty), 0) scale(1); opacity: 1; filter: blur(0); }
+      to { transform: translate3d(var(--tx), var(--ty), 0) scale(1.35); opacity: 0; filter: blur(5px); }
+    }
+    .look-hint {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      z-index: 4;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(14, 29, 47, 0.72);
+      color: #F9F8F6;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      white-space: nowrap;
+    }
+    .look-hint.show { opacity: 1; }
+    .compass {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      background: rgba(14, 29, 47, 0.66);
+      border: 1px solid rgba(249, 248, 246, 0.22);
+      color: #F9F8F6;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    .compass svg { display: block; }
+    #needle { transform-origin: 16px 16px; }
+    #hdg {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+    .walk-rig {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      z-index: 4;
+      width: max-content;
+      max-width: calc(100% - 108px);
+      transform: translateX(-50%);
+      perspective: 240px;
+    }
+    .walk {
+      display: block;
+      width: max-content;
+      max-width: calc(100% - 8px);
+      border: 0;
+      border-radius: 14px;
+      padding: 7px 18px 10px;
+      background: rgba(249, 248, 246, 0.94);
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      transform: rotateX(42deg);
+      transform-origin: center bottom;
+      box-shadow: 0 16px 24px rgba(0, 0, 0, 0.32), inset 0 -8px 0 rgba(14, 29, 47, 0.1);
+    }
+    .walk-arrow {
+      display: block;
+      width: 0;
+      height: 0;
+      margin: 0 auto 4px;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 11px solid var(--signal);
+    }
+    .walk:hover { background: #FFFFFF; }
+    .zoom-ctl {
+      position: absolute;
+      right: 12px;
+      bottom: 14px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .zoom-ctl button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(249, 248, 246, 0.28);
+      border-radius: 10px;
+      background: rgba(14, 29, 47, 0.72);
+      color: #F9F8F6;
+      font-size: 16px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    #zoom-reset {
+      width: auto;
+      min-width: 36px;
+      padding: 0 8px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
     }
     .hotspot {
       position: absolute;
@@ -591,17 +733,21 @@
 
     @media (max-width: 980px) {
       .app { min-height: 100dvh; height: auto; }
-      .stage { min-height: 260px; }
+      .stage { height: 44dvh; min-height: 280px; }
       .cards { grid-template-columns: 1fr; }
       .card { grid-template-columns: 108px 1fr; min-height: 96px; }
-      #view-station { grid-template-columns: 1fr; overflow: auto; }
+      #view-station { grid-template-columns: 1fr; height: auto; overflow: visible; }
       .shot img { max-height: none; }
-      header { align-items: flex-start; }
+      .look-hint { font-size: 12px; white-space: normal; text-align: center; max-width: 80%; }
+      .zoom-ctl { bottom: 96px; }
+      .walk { font-size: 12px; }
+      header { align-items: flex-start; flex-wrap: wrap; row-gap: 8px; }
+      .header-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
       .logo { white-space: normal; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .beam, .reticle, .voice.fresh { animation: none; }
-      .fill, .bar span, .card { transition: none; }
+      .beam, .reticle, .voice.fresh, .shot.push { animation: none; }
+      .fill, .bar span, .card, .look-hint { transition: none; }
     }
   </style>
 </head>
@@ -701,8 +847,33 @@
 
       <section id="view-station" hidden>
         <div class="stage" id="stage">
-          <div class="stage-label" id="stage-label"></div>
-          <div class="shot" id="shot"></div>
+          <div class="viewport" id="viewport">
+            <div class="shot" id="shot"></div>
+          </div>
+          <div class="stage-top">
+            <div class="stage-label" id="stage-label"></div>
+            <span class="fov-pill" id="fov-pill"></span>
+          </div>
+          <div class="compass">
+            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+              <circle cx="16" cy="16" r="13.2" fill="none" stroke="rgba(249,248,246,0.38)" stroke-width="1.2"/>
+              <path id="needle" d="M16 3.5 L19.2 17.2 L16 15.2 L12.8 17.2 Z" fill="#C2410C"/>
+              <circle cx="16" cy="16" r="1.7" fill="#F9F8F6"/>
+            </svg>
+            <span id="hdg">HDG 0° N</span>
+          </div>
+          <p class="look-hint" id="look-hint"></p>
+          <div class="walk-rig">
+            <button class="walk" id="walk" type="button">
+              <span class="walk-arrow" aria-hidden="true"></span>
+              <span id="walk-label"></span>
+            </button>
+          </div>
+          <div class="zoom-ctl">
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-reset"></button>
+          </div>
         </div>
         <div class="panel" id="panel"></div>
       </section>
@@ -745,6 +916,9 @@
         send: "Share",
         voices: "Class Voices",
         you: "Classmate · this lesson",
+        fov: "360° Spatial Preview (Partial-FOV)",
+        look: "Drag to look around · Tap markers",
+        zoomReset: "Reset",
         phaseScan: "Scan",
         phaseInquire: "Inquire",
         phaseShare: "Share",
@@ -785,6 +959,9 @@
         send: "發送",
         voices: "課堂觀點",
         you: "同學 · 本堂",
+        fov: "模擬空間漫遊（有限視角）",
+        look: "拖動畫面環視 · 輕觸標記",
+        zoomReset: "重置",
         phaseScan: "掃描",
         phaseInquire: "探究",
         phaseShare: "分享",
@@ -884,32 +1061,138 @@
       posted: false,
       seenStation: false,
       draft: "",
-      freshId: null
+      freshId: null,
+      walking: false
     };
 
-    function fitShot() {
-      const stage = document.getElementById("stage");
+    const NEXT = { tech: "econ", econ: "exchange", exchange: "tech" };
+    const HEADING = { tech: 48, econ: 142, exchange: 286 };
+    const WALK = {
+      tech: { en: "Walk to VLS Deck & Harbour ↑", zh: "前往垂發甲板與維港 ↑" },
+      econ: { en: "Step Ashore: Exhibition Centre →", zh: "下船前往：展覽中心 →" },
+      exchange: { en: "Return to Radar Briefing ↺", zh: "返回雷達講解站 ↺" }
+    };
+    const view = { x: 0, y: 0, tx: 0, ty: 0, zoom: 1.35, tzoom: 1.35, vx: 0, vy: 0 };
+    let raf = 0;
+    let dragging = false;
+    let dragged = false;
+    let hintTimer = 0;
+    const viewportEl = document.getElementById("viewport");
+    const needleEl = document.getElementById("needle");
+    const hdgEl = document.getElementById("hdg");
+
+    function frameSize(zoom) {
+      const vp = viewportEl.getBoundingClientRect();
       const img = shotEl.querySelector("img");
-      if (!stage || !img || !img.naturalWidth || stationView.hidden) return;
-      const ratio = img.naturalWidth / img.naturalHeight;
-      const availW = stage.clientWidth - 36;
-      let availH = stage.clientHeight - 62;
-      let width = availH * ratio;
-      let height = availH;
-      if (window.innerWidth <= 980) {
-        const maxH = Math.floor(window.innerHeight * 0.44);
-        width = availW;
-        height = width / ratio;
-        if (height > maxH) {
-          height = maxH;
-          width = height * ratio;
-        }
-      } else if (width > availW) {
-        width = availW;
-        height = width / ratio;
+      const ratio = img && img.naturalWidth ? img.naturalWidth / img.naturalHeight : 16 / 9;
+      let bw = vp.width;
+      let bh = bw / ratio;
+      if (bh < vp.height) {
+        bh = vp.height;
+        bw = bh * ratio;
       }
-      shotEl.style.width = Math.max(120, Math.floor(width)) + "px";
-      shotEl.style.height = Math.max(80, Math.floor(height)) + "px";
+      return { vw: vp.width, vh: vp.height, bw, bh, w: bw * zoom, h: bh * zoom };
+    }
+
+    function clampPan(x, y, zoom) {
+      const f = frameSize(zoom);
+      const minX = Math.min(0, f.vw - f.w);
+      const minY = Math.min(0, f.vh - f.h);
+      return {
+        x: Math.min(0, Math.max(minX, x)),
+        y: Math.min(0, Math.max(minY, y))
+      };
+    }
+
+    function cardinal(deg) {
+      const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+      const turn = ((deg % 360) + 360) % 360;
+      return dirs[Math.round(turn / 45) % 8];
+    }
+
+    function paintCompass() {
+      if (!state.station) return;
+      const f = frameSize(view.zoom);
+      const centerX = (f.vw - f.w) / 2;
+      const span = Math.max(1, (f.w - f.vw) / 2);
+      const look = Math.max(-1, Math.min(1, -(view.x - centerX) / span));
+      const deg = (HEADING[state.station] + look * 34 + 360) % 360;
+      const rounded = Math.round(deg) % 360;
+      needleEl.style.transform = "rotate(" + deg + "deg)";
+      hdgEl.textContent = "HDG " + rounded + "° " + cardinal(rounded);
+    }
+
+    function paintFrame() {
+      if (state.walking) return;
+      const f = frameSize(view.zoom);
+      shotEl.style.width = Math.max(1, f.w) + "px";
+      shotEl.style.height = Math.max(1, f.h) + "px";
+      shotEl.style.setProperty("--tx", view.x + "px");
+      shotEl.style.setProperty("--ty", view.y + "px");
+      paintCompass();
+    }
+
+    function stepFrame() {
+      if (state.walking) { raf = 0; return; }
+      view.x += (view.tx - view.x) * 0.42;
+      view.y += (view.ty - view.y) * 0.42;
+      view.zoom += (view.tzoom - view.zoom) * 0.34;
+      if (!dragging) {
+        view.tx += view.vx;
+        view.ty += view.vy;
+        view.vx *= 0.86;
+        view.vy *= 0.86;
+      }
+      const held = clampPan(view.tx, view.ty, view.tzoom);
+      view.tx = held.x;
+      view.ty = held.y;
+      const shown = clampPan(view.x, view.y, view.zoom);
+      view.x = shown.x;
+      view.y = shown.y;
+      paintFrame();
+      const moving = Math.abs(view.tx - view.x) > 0.35 || Math.abs(view.ty - view.y) > 0.35 || Math.abs(view.tzoom - view.zoom) > 0.004 || Math.hypot(view.vx, view.vy) > 0.25;
+      raf = moving || dragging ? requestAnimationFrame(stepFrame) : 0;
+    }
+
+    function kick() {
+      if (!raf) raf = requestAnimationFrame(stepFrame);
+    }
+
+    function zoomAt(next, ox, oy) {
+      next = Math.min(2, Math.max(1, next));
+      const prev = Math.max(0.01, view.zoom);
+      const ix = (ox - view.x) / prev;
+      const iy = (oy - view.y) / prev;
+      view.tzoom = next;
+      const held = clampPan(ox - ix * next, oy - iy * next, next);
+      view.tx = held.x;
+      view.ty = held.y;
+      kick();
+    }
+
+    function hardReset() {
+      view.zoom = view.tzoom = 1.35;
+      view.vx = view.vy = 0;
+      const f = frameSize(1.35);
+      const station = STATIONS[state.station];
+      let aimX = f.w / 2;
+      let aimY = f.h / 2;
+      if (station && station.hotspots.length) {
+        aimX = station.hotspots.reduce((sum, hot) => sum + hot.x, 0) / station.hotspots.length / 100 * f.w;
+        aimY = station.hotspots.reduce((sum, hot) => sum + hot.y, 0) / station.hotspots.length / 100 * f.h;
+      }
+      let aimTop = f.vh * 0.46 - aimY;
+      if (station && station.hotspots.length) {
+        const low = Math.max.apply(null, station.hotspots.map((hot) => hot.y)) / 100 * f.h;
+        aimTop = Math.min(aimTop, f.vh - 96 - low);
+      }
+      const held = clampPan(f.vw / 2 - aimX, aimTop, 1.35);
+      view.x = view.tx = held.x;
+      view.y = view.ty = held.y;
+      shotEl.classList.remove("push");
+      shotEl.style.opacity = "";
+      shotEl.style.filter = "";
+      paintFrame();
     }
 
     const scanView = document.getElementById("view-scan");
@@ -934,7 +1217,28 @@
         img.alt = t(img.dataset.alt);
       });
       paintClock();
+      paintHudCopy();
       if (state.view === "station") renderStation();
+    }
+
+    function paintHudCopy() {
+      const pill = document.getElementById("fov-pill");
+      const hint = document.getElementById("look-hint");
+      const reset = document.getElementById("zoom-reset");
+      if (pill) pill.textContent = t("fov");
+      if (hint) hint.textContent = t("look");
+      if (reset) reset.textContent = t("zoomReset");
+      const walk = document.getElementById("walk-label");
+      if (walk && state.station && WALK[state.station]) walk.textContent = WALK[state.station][state.lang];
+    }
+
+    function showLookHint() {
+      const hint = document.getElementById("look-hint");
+      if (!hint) return;
+      hint.textContent = t("look");
+      hint.classList.add("show");
+      window.clearTimeout(hintTimer);
+      hintTimer = window.setTimeout(() => hint.classList.remove("show"), 2500);
     }
 
     function minute() {
@@ -975,8 +1279,27 @@
       backBtn.hidden = false;
       history.replaceState(null, "", "#" + id);
       renderStation();
-      requestAnimationFrame(fitShot);
+      showLookHint();
       paintClock();
+    }
+
+    function walkNext() {
+      if (state.walking || !state.station) return;
+      const next = NEXT[state.station];
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        showStation(next);
+        return;
+      }
+      state.walking = true;
+      shotEl.style.setProperty("--tx", view.x + "px");
+      shotEl.style.setProperty("--ty", view.y + "px");
+      shotEl.classList.add("push");
+      window.setTimeout(() => {
+        state.walking = false;
+        shotEl.classList.remove("push");
+        showStation(next);
+      }, 400);
     }
 
     function recognize(id) {
@@ -995,15 +1318,19 @@
     function renderStation() {
       const station = STATIONS[state.station];
       document.getElementById("stage-label").textContent = station.no + "  ·  " + t(station.domain);
+      paintHudCopy();
       if (builtStation !== station.id) {
         builtStation = station.id;
+        shotEl.classList.remove("push");
         shotEl.replaceChildren();
         const img = document.createElement("img");
         img.src = station.photo;
         img.alt = t(station.alt);
-        img.addEventListener("load", fitShot);
+        img.draggable = false;
+        img.addEventListener("load", () => {
+          if (state.station === station.id) hardReset();
+        });
         shotEl.appendChild(img);
-        if (img.complete) fitShot();
         station.hotspots.forEach((hot, index) => {
           const btn = document.createElement("button");
           btn.type = "button";
@@ -1018,6 +1345,7 @@
           btn.append(dot, label);
           shotEl.appendChild(btn);
         });
+        if (img.complete) hardReset();
       }
       shotEl.querySelectorAll(".hotspot").forEach((btn) => {
         const key = station.id + ":" + btn.dataset.hot;
@@ -1231,16 +1559,85 @@
     backBtn.addEventListener("click", showScan);
     document.querySelector(".logo").addEventListener("click", showScan);
     document.querySelector(".logo").style.cursor = "pointer";
-    window.addEventListener("resize", fitShot);
+    window.addEventListener("resize", () => {
+      if (state.view !== "station" || state.walking) return;
+      const held = clampPan(view.tx, view.ty, view.tzoom);
+      view.tx = view.x = held.x;
+      view.ty = view.y = held.y;
+      paintFrame();
+    });
     shotEl.addEventListener("click", (event) => {
       const btn = event.target.closest("[data-hot]");
-      if (!btn || !state.station) return;
+      if (!btn || !state.station || dragged) return;
       const key = state.station + ":" + btn.dataset.hot;
       state.opens.add(key);
       state.active[state.station] = btn.dataset.hot;
       renderStation();
       paintClock();
     });
+    viewportEl.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || state.walking) return;
+      if (event.target.closest(".hotspot, .zoom-ctl, .walk")) return;
+      dragging = true;
+      dragged = false;
+      view.vx = view.vy = 0;
+      viewportEl.classList.add("grabbing");
+      viewportEl.setPointerCapture(event.pointerId);
+      viewportEl.dataset.px = String(event.clientX);
+      viewportEl.dataset.py = String(event.clientY);
+      viewportEl.dataset.moved = "0";
+    });
+    viewportEl.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      const px = Number(viewportEl.dataset.px);
+      const py = Number(viewportEl.dataset.py);
+      const dx = event.clientX - px;
+      const dy = event.clientY - py;
+      viewportEl.dataset.px = String(event.clientX);
+      viewportEl.dataset.py = String(event.clientY);
+      viewportEl.dataset.moved = String(Number(viewportEl.dataset.moved) + Math.hypot(dx, dy));
+      if (Number(viewportEl.dataset.moved) > 4) dragged = true;
+      view.tx += dx;
+      view.ty += dy;
+      view.vx = dx;
+      view.vy = dy;
+      kick();
+    });
+    function endDrag(event) {
+      if (!dragging) return;
+      dragging = false;
+      viewportEl.classList.remove("grabbing");
+      if (viewportEl.hasPointerCapture(event.pointerId)) viewportEl.releasePointerCapture(event.pointerId);
+      kick();
+      window.setTimeout(() => { dragged = false; }, 0);
+    }
+    viewportEl.addEventListener("pointerup", endDrag);
+    viewportEl.addEventListener("pointercancel", endDrag);
+    viewportEl.addEventListener("wheel", (event) => {
+      if (state.view !== "station" || state.walking) return;
+      event.preventDefault();
+      const rect = viewportEl.getBoundingClientRect();
+      const factor = event.deltaY < 0 ? 1.08 : 0.92;
+      zoomAt(view.tzoom * factor, event.clientX - rect.left, event.clientY - rect.top);
+    }, { passive: false });
+    document.getElementById("zoom-in").addEventListener("click", () => {
+      const f = frameSize(view.zoom);
+      zoomAt(view.tzoom + 0.15, f.vw / 2, f.vh / 2);
+    });
+    document.getElementById("zoom-out").addEventListener("click", () => {
+      const f = frameSize(view.zoom);
+      zoomAt(view.tzoom - 0.15, f.vw / 2, f.vh / 2);
+    });
+    document.getElementById("zoom-reset").addEventListener("click", () => {
+      view.tzoom = 1.35;
+      const f = frameSize(1.35);
+      const held = clampPan((f.vw - f.w) / 2, (f.vh - f.h) / 2, 1.35);
+      view.tx = held.x;
+      view.ty = held.y;
+      view.vx = view.vy = 0;
+      kick();
+    });
+    document.getElementById("walk").addEventListener("click", walkNext);
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.lang = btn.dataset.setLang;
